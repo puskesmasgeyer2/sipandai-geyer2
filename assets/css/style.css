@@ -517,3 +517,307 @@ th {
         padding: 24px;
     }
 }
+
+
+/* ==========================================
+   SIPANDAI - VISUAL UPGRADE 2026
+   GREEN & WHITE ENERGETIC THEME
+========================================== */
+
+:root {
+    --green: #079447;
+    --green-dark: #056331;
+    --green-light: #e2f7e9;
+    --green-soft: #f0faf3;
+    --white: #ffffff;
+    --text: #173b29;
+    --muted: #64796b;
+    --border: #dceee2;
+    --shadow: 0 8px 25px rgba(0, 90, 43, .10);
+}
+
+/* BACKGROUND */
+
+body {
+    background: #f5faf6;
+    color: #173b29;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    background: linear-gradient(
+        180deg,
+        #078744 0%,
+        #08743e 55%,
+        #055b30 100%
+    );
+
+    border-right: 0;
+    box-shadow: 5px 0 22px rgba(0, 75, 35, .16);
+}
+
+/* BRAND */
+
+.sidebar-brand {
+    padding: 27px 20px;
+    border-bottom: 1px solid rgba(255,255,255,.20);
+    background: rgba(0,0,0,.08);
+}
+
+.sidebar-brand strong {
+    color: #ffffff;
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+    text-shadow:
+        1px 2px 1px #034b29,
+        2px 4px 4px rgba(0,0,0,.35);
+}
+
+.sidebar-brand small {
+    color: #d5f7e2;
+    font-weight: 700;
+    letter-spacing: .7px;
+    text-shadow: 1px 2px 2px rgba(0,0,0,.25);
+}
+
+/* SECTION HEADINGS */
+
+.nav-heading {
+    color: #bcebd0;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,.3);
+    padding-top: 20px;
+}
+
+/* NAVIGATION */
+
+.nav-link {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 13px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+
+    text-shadow:
+        1px 1px 1px rgba(0,0,0,.35);
+
+    transition: all .2s ease;
+}
+
+.nav-link:hover {
+    background: rgba(255,255,255,.18);
+    color: #ffffff;
+    transform: translateX(3px);
+}
+
+.nav-link.active {
+    background: #ffffff;
+    color: #08783d;
+    font-weight: 900;
+    text-shadow: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,.15);
+}
+
+/* SIDEBAR BOTTOM */
+
+.sidebar-bottom {
+    border-top: 1px solid rgba(255,255,255,.20);
+}
+
+.sidebar-bottom .nav-link {
+    color: #ffffff;
+}
+
+.sidebar-bottom .nav-link:hover {
+    background: #ffffff;
+    color: #08783d;
+    text-shadow: none;
+}
+
+/* MAIN AREA */
+
+.main-area {
+    background: #f5faf6;
+}
+
+/* TOPBAR */
+
+.topbar {
+    background: #ffffff;
+    border-bottom: 3px solid #0b994d;
+    box-shadow: 0 3px 12px rgba(0,70,30,.06);
+}
+
+.topbar-title {
+    color: #086b38;
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.user-avatar {
+    background: linear-gradient(135deg,#0b994d,#056331);
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(0,100,45,.2);
+}
+
+/* WELCOME */
+
+.welcome-card {
+    background: linear-gradient(
+        115deg,
+        #056331 0%,
+        #078b46 55%,
+        #18b55c 100%
+    );
+
+    border-radius: 20px;
+    box-shadow: 0 12px 28px rgba(0,110,50,.20);
+    border: 1px solid rgba(255,255,255,.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.welcome-card::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    right: -60px;
+    top: -100px;
+    background: rgba(255,255,255,.10);
+}
+
+/* STATISTICS */
+
+.stat-card {
+    border: 0;
+    border-left: 5px solid #0b994d;
+    box-shadow: 0 6px 20px rgba(0,80,35,.08);
+    transition: transform .2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+}
+
+.stat-card strong {
+    color: #078744;
+    font-size: 27px;
+    font-weight: 900;
+}
+
+/* MODULE CARDS */
+
+.panel {
+    border: 0;
+    box-shadow: 0 5px 22px rgba(0,80,35,.07);
+}
+
+.panel h3 {
+    color: #08743e;
+    font-weight: 900;
+}
+
+.module-card {
+    background: linear-gradient(145deg,#ffffff,#eaf8ef);
+    border: 1px solid #ccebd7;
+    border-radius: 15px;
+    transition: all .2s ease;
+}
+
+.module-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 9px 22px rgba(0,110,50,.12);
+    border-color: #0b994d;
+}
+
+.module-card .module-icon {
+    color: #078744;
+    font-size: 30px;
+}
+
+.module-card h4 {
+    color: #075d35;
+    font-weight: 900;
+}
+
+.module-card button {
+    background: #078744;
+    color: white;
+    border: 0;
+    padding: 10px 16px;
+    border-radius: 8px;
+}
+
+.module-card button:hover {
+    background: #056331;
+}
+
+/* TABLE */
+
+th {
+    background: #08783d;
+    color: #ffffff;
+}
+
+td {
+    color: #294c37;
+}
+
+tbody tr:hover {
+    background: #f0faf3;
+}
+
+/* BUTTON */
+
+.btn-primary {
+    background: linear-gradient(100deg,#078744,#12aa58);
+    box-shadow: 0 5px 14px rgba(0,130,60,.2);
+}
+
+.btn-primary:hover {
+    background: #056331;
+}
+
+.btn-green {
+    background: #078744;
+    color: white;
+}
+
+.btn-green:hover {
+    background: #056331;
+}
+
+/* MOBILE MENU */
+
+.menu-toggle {
+    color: #08783d;
+    font-weight: 900;
+}
+
+/* LOGIN */
+
+.login-body {
+    background:
+        radial-gradient(circle at top right,#b9ebca,transparent 40%),
+        linear-gradient(135deg,#e7f8ed,#ffffff);
+}
+
+.brand-icon {
+    background: linear-gradient(135deg,#0b994d,#056331);
+    box-shadow: 0 8px 20px rgba(0,100,45,.2);
+}
+
+/* SMOOTH */
+
+button,
+.module-card,
+.stat-card,
+.nav-link {
+    transition: all .2s ease;
+}
