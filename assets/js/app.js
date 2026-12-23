@@ -269,6 +269,8 @@ async function initializeApp() {
 
         currentRoles = await getCurrentRoles();
         currentPermissions = await getCurrentPermissions();
+       // Tampilkan aplikasi hanya setelah autentikasi berhasil
+document.getElementById("appRoot").style.visibility = "visible";
 
         $("userEmail").textContent =
             currentProfile.email || "Pengguna SIPANDAI";
