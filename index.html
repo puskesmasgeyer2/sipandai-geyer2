@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard SIPANDAI | Puskesmas Geyer 2</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/supabase.js"></script>
+    <script src="assets/js/auth.js"></script>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <strong>SIPANDAI</strong>
+            <small>UPTD PUSKESMAS GEYER 2</small>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <div class="nav-heading">MENU UTAMA</div>
+
+            <button class="nav-link active" data-page="dashboard">
+                ◫ Dashboard
+            </button>
+
+            <div class="nav-heading">ADMINISTRASI</div>
+
+            <button class="nav-link" data-page="tata-usaha"
+                data-permission="tu.letters.read">
+                ✉ Tata Usaha
+            </button>
+
+            <button class="nav-link" data-page="bok"
+                data-permission="bok.read">
+                ◷ Pengelolaan BOK
+            </button>
+
+            <button class="nav-link" data-page="bendahara"
+                data-permission="bendahara.read">
+                ▤ Bendahara
+            </button>
+
+            <button class="nav-link" data-page="blud"
+                data-permission="blud.read">
+                ◈ BLUD
+            </button>
+
+            <button class="nav-link" data-page="pelaporan"
+                data-permission="reports.read">
+                ▧ Pelaporan Program
+            </button>
+
+            <div class="nav-heading">SISTEM</div>
+
+            <button class="nav-link hidden" id="userManagementNav"
+                data-page="users">
+                ♙ Master Pengguna
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="nav-link" id="logoutButton">
+                ⇥ Keluar dari aplikasi
+            </button>
+        </div>
+
+    </aside>
+
+    <main class="main-area">
+
+        <header class="topbar">
+            <div style="display:flex;align-items:center;gap:15px">
+                <button class="menu-toggle" id="menuToggle">☰</button>
+                <div class="topbar-title">Dashboard SIPANDAI</div>
+            </div>
+
+            <div class="user-info">
+                <div>
+                    <strong id="userEmail">Memuat...</strong><br>
+                    <small id="userRole">Pengguna</small>
+                </div>
+                <div class="user-avatar" id="userAvatar">S</div>
+            </div>
+        </header>
+
+        <section class="content">
+
+            <div class="welcome-card">
+                <h1>Selamat Datang di SIPANDAI</h1>
+                <p>
+                    Sistem Informasi Pengelolaan Administrasi
+                    dan Integrasi UPTD Puskesmas Geyer 2.
+                </p>
+                <p style="margin-top:15px;font-weight:700">
+                    Teman Sehat, Keluarga Hebat
+                </p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <small>Status Sistem</small>
+                    <strong id="systemStatus">Aktif</strong>
+                </div>
+
+                <div class="stat-card">
+                    <small>Hak Akses</small>
+                    <strong id="permissionCount">0</strong>
+                </div>
+
+                <div class="stat-card">
+                    <small>Jumlah Modul</small>
+                    <strong>6</strong>
+                </div>
+
+                <div class="stat-card">
+                    <small>Jenis Peran</small>
+                    <strong id="roleCount">0</strong>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Modul Terintegrasi</h3>
+
+                <div class="module-grid">
+
+                    <div class="module-card">
+                        <div class="module-icon">✉</div>
+                        <h4>Tata Usaha</h4>
+                        <p>Surat masuk, surat keluar, disposisi, agenda dan arsip.</p>
+                        <button data-open="tata-usaha">Buka Modul</button>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-icon">◷</div>
+                        <h4>Pengelolaan BOK</h4>
+                        <p>Pengelolaan kegiatan, jadwal dan monitoring BOK.</p>
+                        <button data-open="bok">Buka Modul</button>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-icon">▤</div>
+                        <h4>Bendahara</h4>
+                        <p>Administrasi klaim, persetujuan dan monitoring keuangan.</p>
+                        <button data-open="bendahara">Buka Modul</button>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-icon">◈</div>
+                        <h4>BLUD</h4>
+                        <p>Pengelolaan administrasi dan dokumen BLUD.</p>
+                        <button data-open="blud">Buka Modul</button>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-icon">▧</div>
+                        <h4>Pelaporan Program</h4>
+                        <p>Monitoring laporan dan tindak lanjut program.</p>
+                        <button data-open="pelaporan">Buka Modul</button>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="module-icon">▦</div>
+                        <h4>Monitoring Pimpinan</h4>
+                        <p>Ringkasan administrasi dan aktivitas seluruh modul.</p>
+                        <button data-open="monitoring">Buka Modul</button>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="panel hidden" id="usersPanel">
+                <h3>Master Pengguna</h3>
+                <p class="muted">
+                    Pengaturan peran dan status akun pengguna existing.
+                </p>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px">
+                    <button class="btn-small btn-green" id="refreshUsers">
+                        Muat Ulang Data
+                    </button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>User ID</th>
+                                <th>Role Lama</th>
+                                <th>Role SIPANDAI</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable">
+                            <tr><td colspan="6">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p id="adminMessage" class="message"></p>
+            </div>
+
+            <div class="panel hidden" id="modulePanel">
+                <h3 id="moduleTitle">Modul</h3>
+                <p id="moduleDescription"></p>
+                <p class="muted">
+                    Halaman operasional modul akan diaktifkan pada tahap
+                    pembangunan berikutnya.
+                </p>
+                <button class="btn-small btn-green" id="backDashboard">
+                    Kembali ke Dashboard
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="assets/js/app.js"></script>
+
+</body>
+</html>
