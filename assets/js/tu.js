@@ -21,6 +21,31 @@
 
     const ROOT_ID = "tuApp";
 
+   
+// =====================================================
+// KONFIGURASI LAMPIRAN SURAT
+// =====================================================
+
+const TU_STORAGE_BUCKET = "sipandai-documents";
+
+const TU_MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+const TU_ALLOWED_TYPES = [
+    "application/pdf",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.ms-excel",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "image/jpeg",
+    "image/png"
+];
+
+const TU_ALLOWED_EXTENSIONS = [
+    "pdf", "doc", "docx",
+    "xls", "xlsx", "jpg", "jpeg", "png"
+];
+
+
     const TYPES = {
         masuk: "Surat Masuk",
         keluar: "Surat Keluar"
