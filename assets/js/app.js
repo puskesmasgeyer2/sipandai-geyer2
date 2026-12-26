@@ -106,6 +106,48 @@ function showPage(page) {
         return;
     }
 
+   
+/* =====================================================
+   INTEGRASI MODUL TATA USAHA
+===================================================== */
+
+if (defaultModulePanelHTML === null) {
+    defaultModulePanelHTML = $("modulePanel").innerHTML;
+}
+
+if (page === "tata-usaha") {
+
+    $("modulePanel").innerHTML = `
+        <div id="tuApp"></div>
+    `;
+
+    $("modulePanel").classList.remove("hidden");
+
+    if (typeof window.initTUModule !== "function") {
+        alert("File tu.js belum berhasil dimuat.");
+        return;
+    }
+
+    window.initTUModule(
+        db,
+        currentProfile,
+        currentPermissions
+    );
+
+    return;
+}
+
+/* Kembalikan tampilan modul standar
+   ketika berpindah dari Tata Usaha */
+
+if (
+    defaultModulePanelHTML !== null &&
+    $("modulePanel").innerHTML !== defaultModulePanelHTML
+) {
+    $("modulePanel").innerHTML = defaultModulePanelHTML;
+}
+
+
     $("moduleTitle").textContent = module.title;
     $("moduleDescription").textContent = module.description;
     $("modulePanel").classList.remove("hidden");
