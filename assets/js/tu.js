@@ -542,7 +542,273 @@ const TU_ALLOWED_EXTENSIONS = [
         }
     }
 
-    /* =====================================================
+   
+/* =====================================================
+   MANAJEMEN LAMPIRAN SURAT
+===================================================== */
+
+function validateAttachment(file) {
+
+    const extension = file.name
+        .split(".")
+        .pop()
+        .toLowerCase();
+
+    if (!TU_ALLOWED_EXTENSIONS.includes(extension)) {
+        throw new Error(
+            "Format file tidak diperbolehkan: " + file.name
+        );
+    }
+
+    if (!TU_ALLOWED_TYPES.includes(file.type)) {
+        throw new Error(
+            "Jenis file tidak sesuai: " + file.name
+        );
+    }
+
+    if (file.size > TU_MAX_FILE_SIZE) {
+        throw new Error(
+            "Ukuran file melebihi 10 MB: " + file.name
+        );
+    }
+
+    if (file.size === 0) {
+        throw new Error("File kosong: " + file.name);
+    }
+}
+
+
+async function uploadLetterAttachments(letter, files) {
+
+    if (!files || !files.length) return [];
+
+    const { data: authData, error: authError } =
+        await dbClient.auth.getUser();
+
+    if (authError) throw authError;
+
+    const user = authData?.user;
+
+    if (!user) {
+        throw new Error("Sesi pengguna tidak ditemukan.");
+    }
+
+    const folder = letter.letter_type === "masuk"
+        ? "surat-masuk"
+        : "surat-keluar";
+
+    const uploaded = [];
+
+    for (const file of files) {
+
+        validateAttachment(file);
+
+        const safeName = file.name
+            .replace(/[^a-zA-Z0-9._-]/g, "_");
+
+        const uniqueName =
+            Date.now() + "_" +
+            crypto.randomUUID() + "_" +
+            safeName;
+
+        const storagePath =
+            folder + "/" +
+            letter.id + "/" +
+            uniqueName;
+
+        // 1. UPLOAD FILE KE STORAGE
+
+        const { error: uploadError } = await dbClient
+            .storage
+            .from(TU_STORAGE_BUCKET)
+            .upload(storagePath, file, {
+                cacheControl: "3600",
+                upsert: false,
+                contentType: file.type
+            });
+
+        if (uploadError) throw uploadError;
+
+        // 2. SIMPAN METADATA KE DATABASE
+
+        const metadata = {
+            letter_id: letter.id,
+            file_name: file.name,
+            storage_bucket: TU_STORAGE_BUCKET,
+            storage_path: storagePath,
+            mime_type: file.type,
+            file_size: file.size,
+            uploaded_by: user.id
+        };
+
+        const { data, error: metadataError } =
+            await dbClient
+                .from("tu_letter_attachments")
+                .insert(metadata)
+                .select()
+                .single();
+
+        // Jika metadata gagal, hapus file yang baru diupload.
+
+        if (metadataError) {
+
+            await dbClient
+                .storage
+                .from(TU_STORAGE_BUCKET)
+                .remove([storagePath]);
+
+            throw metadataError;
+        }
+
+        uploaded.push(data);
+    }
+
+    return uploaded;
+}
+
+
+// =====================================================
+// AMBIL DAFTAR LAMPIRAN
+// =====================================================
+
+async function getLetterAttachments(letterId) {
+
+    const { data, error } = await dbClient
+        .from("tu_letter_attachments")
+        .select("*")
+        .eq("letter_id", letterId)
+        .order("created_at", {
+            ascending: true
+        });
+
+    if (error) throw error;
+
+    return data || [];
+}
+
+
+// =====================================================
+// LIHAT / UNDUH LAMPIRAN
+// =====================================================
+
+async function openLetterAttachment(attachment, download = false) {
+
+    try {
+
+        const bucket =
+            attachment.storage_bucket || TU_STORAGE_BUCKET;
+
+        const { data, error } = await dbClient
+            .storage
+            .from(bucket)
+            .createSignedUrl(
+                attachment.storage_path,
+                60,
+                download
+                    ? { download: attachment.file_name }
+                    : {}
+            );
+
+        if (error) throw error;
+
+        if (!data?.signedUrl) {
+            throw new Error("Link dokumen tidak berhasil dibuat.");
+        }
+
+        const link = document.createElement("a");
+
+        link.href = data.signedUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        if (download) {
+            link.download = attachment.file_name;
+        }
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+    } catch (error) {
+
+        console.error("TU attachment:", error);
+
+        notify(
+            "Gagal membuka dokumen: " + error.message,
+            "error"
+        );
+    }
+}
+
+
+// =====================================================
+// HAPUS SATU LAMPIRAN
+// =====================================================
+
+async function deleteLetterAttachment(attachment) {
+
+    if (!can("tu.letters.delete")) {
+        notify(
+            "Anda tidak memiliki izin menghapus lampiran.",
+            "error"
+        );
+        return;
+    }
+
+    const approved = confirm(
+        "Hapus lampiran berikut?\n\n" +
+        attachment.file_name +
+        "\n\nFile akan dihapus dari Storage."
+    );
+
+    if (!approved) return;
+
+    try {
+
+        const bucket =
+            attachment.storage_bucket || TU_STORAGE_BUCKET;
+
+        // Hapus file fisik terlebih dahulu.
+
+        const { error: storageError } = await dbClient
+            .storage
+            .from(bucket)
+            .remove([attachment.storage_path]);
+
+        if (storageError) throw storageError;
+
+        // Hapus metadata setelah file berhasil dihapus.
+
+        const { error: dbError } = await dbClient
+            .from("tu_letter_attachments")
+            .delete()
+            .eq("id", attachment.id);
+
+        if (dbError) {
+            throw new Error(
+                "File Storage sudah dihapus, tetapi metadata gagal dihapus: " +
+                dbError.message
+            );
+        }
+
+        notify("Lampiran berhasil dihapus.");
+
+        const letterId = attachment.letter_id;
+
+        await showDetail(letterId);
+
+    } catch (error) {
+
+        console.error("TU delete attachment:", error);
+
+        notify(
+            "Gagal menghapus lampiran: " + error.message,
+            "error"
+        );
+    }
+}
+
+   /* =====================================================
        FORM TAMBAH / EDIT
     ===================================================== */
 
