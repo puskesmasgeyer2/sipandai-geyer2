@@ -821,3 +821,483 @@ button,
 .nav-link {
     transition: all .2s ease;
 }
+
+
+/* =====================================================
+   SIPANDAI - MODUL TATA USAHA
+   GREEN & WHITE MODERN INTERFACE
+===================================================== */
+
+.tu-container {
+    width: 100%;
+    color: #173b29;
+}
+
+.tu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.tu-eyebrow {
+    color: #079447;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.tu-header h2 {
+    color: #056331;
+    font-size: 25px;
+    font-weight: 900;
+    margin: 8px 0;
+}
+
+.tu-header p {
+    color: #64796b;
+    font-size: 13px;
+    margin: 0;
+}
+
+.tu-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.tu-stat {
+    background: white;
+    border-radius: 14px;
+    padding: 21px;
+    border-left: 5px solid #079447;
+    box-shadow: 0 5px 18px rgba(0,80,35,.08);
+}
+
+.tu-stat span {
+    display: block;
+    color: #64796b;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.tu-stat strong {
+    color: #078744;
+    font-size: 28px;
+    font-weight: 900;
+}
+
+.tu-panel {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    box-shadow: 0 5px 22px rgba(0,80,35,.07);
+}
+
+.tu-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #e2eee6;
+    margin-bottom: 20px;
+}
+
+.tu-tab {
+    border: 0;
+    background: transparent;
+    padding: 12px 17px;
+    color: #64796b;
+    font-weight: 700;
+    border-bottom: 3px solid transparent;
+}
+
+.tu-tab.active {
+    color: #078744;
+    border-bottom-color: #079447;
+}
+
+.tu-toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.tu-toolbar input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.tu-toolbar input,
+.tu-toolbar select,
+.tu-field input,
+.tu-field select,
+.tu-field textarea {
+    padding: 11px 13px;
+    border: 1px solid #dceee2;
+    border-radius: 9px;
+    background: #fbfefc;
+    color: #173b29;
+    outline: none;
+    width: 100%;
+}
+
+.tu-toolbar input:focus,
+.tu-toolbar select:focus,
+.tu-field input:focus,
+.tu-field select:focus,
+.tu-field textarea:focus {
+    border-color: #079447;
+    box-shadow: 0 0 0 3px rgba(7,148,71,.10);
+}
+
+.tu-btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 16px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.tu-btn-primary {
+    background: linear-gradient(110deg,#078744,#12ad58);
+    color: white;
+    box-shadow: 0 4px 12px rgba(0,130,60,.18);
+}
+
+.tu-btn-primary:hover {
+    background: #056331;
+    transform: translateY(-1px);
+}
+
+.tu-btn-primary:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.tu-btn-light {
+    background: #e9f7ef;
+    color: #056331;
+}
+
+.tu-btn-light:hover {
+    background: #d2f0dc;
+}
+
+.tu-table-wrap {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.tu-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 850px;
+}
+
+.tu-table th {
+    background: #078744;
+    color: white;
+    padding: 14px 12px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.tu-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #e6f0e9;
+    vertical-align: middle;
+}
+
+.tu-table tbody tr:hover {
+    background: #f0faf3;
+}
+
+.tu-subject {
+    min-width: 180px;
+    white-space: normal !important;
+    font-weight: 600;
+}
+
+.tu-type {
+    font-weight: 800;
+    color: #078744;
+}
+
+.tu-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.priority-rendah {
+    background: #e8f3ff;
+    color: #2464a0;
+}
+
+.priority-normal {
+    background: #e9f7ef;
+    color: #08743e;
+}
+
+.priority-tinggi {
+    background: #fff2d8;
+    color: #9b6200;
+}
+
+.priority-segera {
+    background: #fde8e8;
+    color: #b42332;
+}
+
+.status-draft {
+    background: #eeeeee;
+    color: #555555;
+}
+
+.status-terdaftar {
+    background: #e8f3ff;
+    color: #2464a0;
+}
+
+.status-didisposisikan {
+    background: #fff2d8;
+    color: #9b6200;
+}
+
+.status-selesai {
+    background: #e3f7e9;
+    color: #08743e;
+}
+
+.status-diarsipkan {
+    background: #eee9ff;
+    color: #6041a5;
+}
+
+.tu-actions {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.tu-action {
+    border: 0;
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.tu-action.detail {
+    background: #e8f3ff;
+    color: #2464a0;
+}
+
+.tu-action.edit {
+    background: #e9f7ef;
+    color: #08743e;
+}
+
+.tu-action.delete {
+    background: #fde8e8;
+    color: #b42332;
+}
+
+.tu-empty {
+    text-align: center !important;
+    padding: 35px !important;
+    color: #718078;
+}
+
+.tu-error {
+    color: #b42332;
+    text-align: center !important;
+    white-space: normal !important;
+}
+
+.tu-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    color: #64796b;
+    font-size: 12px;
+}
+
+.tu-pagination button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.tu-notification {
+    padding: 13px 16px;
+    border-radius: 9px;
+    margin-bottom: 15px;
+    font-size: 13px;
+    font-weight: 700;
+    background: #e3f7e9;
+    color: #056331;
+}
+
+.tu-notification.error {
+    background: #fde8e8;
+    color: #b42332;
+}
+
+/* FORM MODAL */
+
+.tu-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,35,15,.58);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.tu-modal-card {
+    background: white;
+    width: 100%;
+    max-width: 760px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 17px;
+    padding: 25px;
+    box-shadow: 0 15px 50px rgba(0,0,0,.22);
+}
+
+.tu-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.tu-modal-header h3 {
+    color: #056331;
+    font-size: 19px;
+    margin: 0;
+}
+
+.tu-close {
+    border: 0;
+    background: #e9f7ef;
+    color: #056331;
+    font-size: 25px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.tu-form-grid,
+.tu-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 17px;
+}
+
+.tu-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: #315541;
+}
+
+.tu-field.full {
+    grid-column: 1 / -1;
+}
+
+.tu-field textarea {
+    resize: vertical;
+}
+
+.tu-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+}
+
+.tu-detail-item {
+    padding: 13px;
+    border-radius: 9px;
+    background: #f0faf3;
+    overflow-wrap: anywhere;
+}
+
+.tu-detail-item small {
+    display: block;
+    color: #718078;
+    margin-bottom: 7px;
+    font-size: 11px;
+}
+
+.tu-detail-item strong {
+    color: #075d35;
+    font-size: 13px;
+}
+
+@media(max-width: 900px) {
+    .tu-stats {
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    .tu-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .tu-stat {
+        padding: 14px;
+    }
+
+    .tu-stat strong {
+        font-size: 22px;
+    }
+
+    .tu-panel {
+        padding: 13px;
+    }
+
+    .tu-form-grid,
+    .tu-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tu-field.full {
+        grid-column: auto;
+    }
+
+    .tu-modal {
+        padding: 8px;
+    }
+
+    .tu-modal-card {
+        padding: 17px;
+    }
+
+    .tu-header h2 {
+        font-size: 21px;
+    }
+}
