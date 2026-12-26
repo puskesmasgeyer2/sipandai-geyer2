@@ -932,6 +932,31 @@ async function deleteLetterAttachment(attachment) {
 
                 </div>
 
+                
+<div class="tu-field full">
+    <label>Upload Lampiran Surat</label>
+
+    <input
+        type="file"
+        name="attachments"
+        id="tuAttachments"
+        multiple
+        accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
+    />
+
+    <small style="
+        display:block;
+        margin-top:8px;
+        color:#64796c;
+        line-height:1.6;
+    ">
+        Format PDF, Word, Excel, JPG, PNG.
+        Maksimal 10 MB per file.
+        Bisa memilih beberapa file sekaligus.
+    </small>
+</div>
+
+
                 <div class="tu-form-footer">
 
                     <button type="button"
@@ -965,111 +990,172 @@ async function deleteLetterAttachment(attachment) {
         };
     }
 
-    /* =====================================================
-       SIMPAN SURAT
-    ===================================================== */
+    
+/* =====================================================
+   SIMPAN SURAT + UPLOAD LAMPIRAN
+===================================================== */
 
-    async function saveLetter(formData, id = null) {
+async function saveLetter(formData, id = null) {
 
-        const saveButton = el("tuSaveForm");
-        saveButton.disabled = true;
-        saveButton.textContent = "Menyimpan...";
+    const saveButton = el("tuSaveForm");
 
-        try {
+    saveButton.disabled = true;
+    saveButton.textContent = "Menyimpan...";
 
-            const payload = {
-                letter_type: formData.get("letter_type"),
-                letter_number: formData.get("letter_number") || null,
-                letter_date: formData.get("letter_date"),
-                received_date: formData.get("received_date") || null,
-                sender: formData.get("sender") || null,
-                recipient: formData.get("recipient") || null,
-                subject: formData.get("subject").trim(),
-                summary: formData.get("summary") || null,
-                classification: formData.get("classification") || null,
-                priority: formData.get("priority"),
-                status: formData.get("status"),
-                updated_at: new Date().toISOString()
-            };
+    try {
 
-            if (!payload.subject || !payload.letter_date) {
-                throw new Error(
-                    "Tanggal surat dan perihal wajib diisi."
-                );
-            }
+        const payload = {
+            letter_type: formData.get("letter_type"),
+            letter_number: formData.get("letter_number") || null,
+            letter_date: formData.get("letter_date"),
+            received_date: formData.get("received_date") || null,
+            sender: formData.get("sender") || null,
+            recipient: formData.get("recipient") || null,
+            subject: formData.get("subject").trim(),
+            summary: formData.get("summary") || null,
+            classification: formData.get("classification") || null,
+            priority: formData.get("priority"),
+            status: formData.get("status"),
+            updated_at: new Date().toISOString()
+        };
 
-            let result;
-
-            if (id) {
-
-                result = await dbClient
-                    .from("tu_letters")
-                    .update(payload)
-                    .eq("id", id)
-                    .select()
-                    .single();
-
-            } else {
-
-                const { data: authData, error: authError } =
-                    await dbClient.auth.getUser();
-
-                if (authError) throw authError;
-
-                const user = authData?.user;
-
-                if (!user) {
-                    throw new Error("Sesi login tidak ditemukan.");
-                }
-
-                payload.created_by = user.id;
-
-                result = await dbClient
-                    .from("tu_letters")
-                    .insert(payload)
-                    .select()
-                    .single();
-            }
-
-            if (result.error) throw result.error;
-
-            closeModal();
-
-            notify(
-                id
-                    ? "Data surat berhasil diperbarui."
-                    : "Surat berhasil ditambahkan."
+        if (!payload.subject || !payload.letter_date) {
+            throw new Error(
+                "Tanggal surat dan perihal wajib diisi."
             );
-
-            await loadLetters();
-
-        } catch (error) {
-
-            console.error("TU save:", error);
-
-            notify(
-                "Gagal menyimpan surat: " + error.message,
-                "error"
-            );
-
-            saveButton.disabled = false;
-            saveButton.textContent =
-                id ? "Simpan Perubahan" : "Simpan Surat";
         }
+
+        const files = formData
+            .getAll("attachments")
+            .filter(file =>
+                file instanceof File && file.size > 0
+            );
+
+        // Validasi semua file sebelum menyimpan surat.
+
+        files.forEach(validateAttachment);
+
+        let result;
+
+        if (id) {
+
+            result = await dbClient
+                .from("tu_letters")
+                .update(payload)
+                .eq("id", id)
+                .select()
+                .single();
+
+        } else {
+
+            const { data: authData, error: authError } =
+                await dbClient.auth.getUser();
+
+            if (authError) throw authError;
+
+            const user = authData?.user;
+
+            if (!user) {
+                throw new Error("Sesi login tidak ditemukan.");
+            }
+
+            payload.created_by = user.id;
+
+            result = await dbClient
+                .from("tu_letters")
+                .insert(payload)
+                .select()
+                .single();
+        }
+
+        if (result.error) throw result.error;
+
+        const savedLetter = result.data;
+
+        // Upload lampiran setelah data surat berhasil disimpan.
+
+        let attachmentMessage = "";
+
+        if (files.length > 0) {
+
+            try {
+
+                const uploaded =
+                    await uploadLetterAttachments(
+                        savedLetter,
+                        files
+                    );
+
+                attachmentMessage =
+                    " " + uploaded.length +
+                    " lampiran berhasil diunggah.";
+
+            } catch (uploadError) {
+
+                console.error(
+                    "TU upload attachment:",
+                    uploadError
+                );
+
+                attachmentMessage =
+                    " Namun upload lampiran gagal: " +
+                    uploadError.message;
+            }
+        }
+
+        closeModal();
+
+        notify(
+            (id
+                ? "Data surat berhasil diperbarui."
+                : "Surat berhasil ditambahkan."
+            ) + attachmentMessage,
+            attachmentMessage ? "error" : "success"
+        );
+
+        await loadLetters();
+
+    } catch (error) {
+
+        console.error("TU save:", error);
+
+        notify(
+            "Gagal menyimpan surat: " + error.message,
+            "error"
+        );
+
+        saveButton.disabled = false;
+
+        saveButton.textContent =
+            id ? "Simpan Perubahan" : "Simpan Surat";
     }
+}
 
-    /* =====================================================
-       DETAIL SURAT
-    ===================================================== */
 
-    function showDetail(id) {
+    
+/* =====================================================
+   DETAIL SURAT + DAFTAR LAMPIRAN
+===================================================== */
 
-        const letter = letters.find(x => x.id === id);
-        if (!letter) return;
+async function showDetail(id) {
 
-        el("tuModalTitle").textContent = "Detail Surat";
+    const letter = letters.find(x => x.id === id);
+
+    if (!letter) return;
+
+    el("tuModalTitle").textContent = "Detail Surat";
+
+    el("tuModalBody").innerHTML =
+        "<p>Sedang mengambil detail surat dan lampiran...</p>";
+
+    el("tuModal").style.display = "flex";
+
+    try {
+
+        const attachments = await getLetterAttachments(id);
 
         el("tuModalBody").innerHTML = `
+
             <div class="tu-detail-grid">
 
                 ${[
@@ -1086,24 +1172,150 @@ async function deleteLetterAttachment(attachment) {
                     ["Ringkasan", letter.summary]
                 ].map(([label, value]) => `
                     <div class="tu-detail-item">
-                        <small>${label}</small>
+                        <small>${escapeHTML(label)}</small>
                         <strong>${escapeHTML(value || "-")}</strong>
                     </div>
                 `).join("")}
 
             </div>
 
+            <div style="
+                margin-top:25px;
+                padding:20px;
+                border:1px solid #dceee3;
+                border-radius:14px;
+                background:#f7fcf8;
+            ">
+
+                <h3 style="
+                    margin:0 0 15px;
+                    color:#087b43;
+                ">
+                    📎 Lampiran Surat (${attachments.length})
+                </h3>
+
+                ${
+                    attachments.length
+                    ? attachments.map(file => `
+
+                        <div style="
+                            display:flex;
+                            align-items:center;
+                            justify-content:space-between;
+                            gap:12px;
+                            flex-wrap:wrap;
+                            padding:13px;
+                            margin-bottom:10px;
+                            background:white;
+                            border:1px solid #e1eee5;
+                            border-radius:10px;
+                        ">
+
+                            <div style="min-width:0;flex:1">
+
+                                <strong style="
+                                    display:block;
+                                    overflow-wrap:anywhere;
+                                ">
+                                    📄 ${escapeHTML(file.file_name)}
+                                </strong>
+
+                                <small style="color:#718078">
+                                    ${
+                                        (Number(file.file_size) / 1024)
+                                        .toFixed(1)
+                                    } KB
+                                </small>
+
+                            </div>
+
+                            <div style="
+                                display:flex;
+                                gap:6px;
+                                flex-wrap:wrap;
+                            ">
+
+                                <button
+                                    type="button"
+                                    class="tu-action detail"
+                                    data-file-action="view"
+                                    data-file-id="${escapeHTML(file.id)}">
+                                    Lihat
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="tu-action edit"
+                                    data-file-action="download"
+                                    data-file-id="${escapeHTML(file.id)}">
+                                    Unduh
+                                </button>
+
+                                ${
+                                    can("tu.letters.delete")
+                                    ? `
+                                    <button
+                                        type="button"
+                                        class="tu-action delete"
+                                        data-file-action="delete"
+                                        data-file-id="${escapeHTML(file.id)}">
+                                        Hapus
+                                    </button>
+                                    `
+                                    : ""
+                                }
+
+                            </div>
+
+                        </div>
+
+                    `).join("")
+                    : `
+                        <p style="color:#718078">
+                            Belum ada lampiran pada surat ini.
+                        </p>
+                    `
+                }
+
+            </div>
+
             <div class="tu-form-footer">
-                <button class="tu-btn tu-btn-light"
+
+                <button
+                    class="tu-btn tu-btn-light"
                     id="tuCloseDetail">
                     Tutup
                 </button>
+
             </div>
+
         `;
 
-        el("tuModal").style.display = "flex";
+        el("tuCloseDetail").onclick = closeModal;
+
+        // Simpan referensi lampiran untuk event handler.
+        window.tuCurrentAttachments = attachments;
+
+    } catch (error) {
+
+        console.error("TU detail:", error);
+
+        el("tuModalBody").innerHTML = `
+            <p style="color:#dc3545">
+                Gagal mengambil detail lampiran:
+                ${escapeHTML(error.message)}
+            </p>
+
+            <button
+                class="tu-btn tu-btn-light"
+                id="tuCloseDetail">
+                Tutup
+            </button>
+        `;
+
         el("tuCloseDetail").onclick = closeModal;
     }
+}
 
     /* =====================================================
        HAPUS SURAT
@@ -1172,6 +1384,45 @@ async function deleteLetterAttachment(attachment) {
         el("tuRefresh").onclick = loadLetters;
 
         el("tuCloseModal").onclick = closeModal;
+
+       
+// EVENT TOMBOL LAMPIRAN
+
+el("tuModalBody").addEventListener("click", async event => {
+
+    const button = event.target.closest("[data-file-action]");
+
+    if (!button) return;
+
+    const action = button.dataset.fileAction;
+    const fileId = button.dataset.fileId;
+
+    const attachments =
+        window.tuCurrentAttachments || [];
+
+    const attachment = attachments.find(
+        file => String(file.id) === String(fileId)
+    );
+
+    if (!attachment) {
+        notify("Data lampiran tidak ditemukan.", "error");
+        return;
+    }
+
+    if (action === "view") {
+        await openLetterAttachment(attachment, false);
+    }
+
+    if (action === "download") {
+        await openLetterAttachment(attachment, true);
+    }
+
+    if (action === "delete") {
+        await deleteLetterAttachment(attachment);
+    }
+
+});
+
 
         el("tuModal").addEventListener("click", event => {
             if (event.target.id === "tuModal") {
