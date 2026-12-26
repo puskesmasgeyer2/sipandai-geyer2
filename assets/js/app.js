@@ -39,10 +39,30 @@ function escapeHTML(value) {
     })[char]);
 }
 
-function showPage(page) {
-    $("usersPanel").classList.add("hidden");
-    $("modulePanel").classList.add("hidden");
 
+/* =====================================================
+   NAVIGASI HALAMAN SIPANDAI
+   DASHBOARD DAN MODUL OPERASIONAL TERPISAH
+===================================================== */
+
+function showPage(page) {
+
+    const modulePanel = $("modulePanel");
+    const usersPanel = $("usersPanel");
+
+    // Area konten utama yang menampung dashboard dan modul
+    const contentArea = modulePanel.parentElement;
+
+    // Reset tampilan: tampilkan kembali seluruh konten utama
+    Array.from(contentArea.children).forEach(child => {
+        child.classList.remove("hidden");
+    });
+
+    // Sembunyikan panel khusus
+    modulePanel.classList.add("hidden");
+    usersPanel.classList.add("hidden");
+
+    // Reset navigasi aktif
     document.querySelectorAll(".nav-link[data-page]")
         .forEach(button => button.classList.remove("active"));
 
@@ -52,43 +72,68 @@ function showPage(page) {
 
     if (nav) nav.classList.add("active");
 
+    // ================================================
+    // DASHBOARD UTAMA
+    // ================================================
+
     if (page === "dashboard") {
-        $("modulePanel").classList.add("hidden");
         return;
     }
 
+    // ================================================
+    // MASTER PENGGUNA
+    // ================================================
+
     if (page === "users" && isAdmin()) {
-        $("usersPanel").classList.remove("hidden");
+
+        Array.from(contentArea.children).forEach(child => {
+            if (child !== usersPanel) {
+                child.classList.add("hidden");
+            }
+        });
+
+        usersPanel.classList.remove("hidden");
+
         loadUsers();
         return;
     }
 
+    // ================================================
+    // DAFTAR MODUL
+    // ================================================
+
     const modules = {
+
         "tata-usaha": {
             title: "Modul Tata Usaha",
-            description: "Surat, disposisi, agenda, arsip dan tindak lanjut.",
+            description: "Administrasi dan persuratan.",
             permission: "tu.letters.read"
         },
+
         "bok": {
             title: "Modul Pengelolaan BOK",
-            description: "Integrasi jadwal dan kegiatan BOK existing.",
+            description: "Pengelolaan kegiatan dan monitoring BOK.",
             permission: "bok.read"
         },
+
         "bendahara": {
             title: "Modul Bendahara",
-            description: "Integrasi klaim dan administrasi bendahara existing.",
+            description: "Administrasi dan pengelolaan keuangan.",
             permission: "bendahara.read"
         },
+
         "blud": {
             title: "Modul BLUD",
             description: "Pengelolaan administrasi BLUD.",
             permission: "blud.read"
         },
+
         "pelaporan": {
             title: "Modul Pelaporan Program",
             description: "Monitoring dan pelaporan program.",
             permission: "reports.read"
         },
+
         "monitoring": {
             title: "Monitoring Pimpinan",
             description: "Ringkasan aktivitas seluruh bagian.",
@@ -100,57 +145,78 @@ function showPage(page) {
 
     if (!module) return;
 
+    // ================================================
+    // CEK HAK AKSES
+    // ================================================
+
     if (!hasPermission(module.permission)) {
+
         alert("Anda tidak mempunyai hak akses ke modul ini.");
+
         showPage("dashboard");
         return;
     }
 
-   
-/* =====================================================
-   INTEGRASI MODUL TATA USAHA
-===================================================== */
+    // ================================================
+    // TUTUP SELURUH KONTEN DASHBOARD
+    // SISAKAN HANYA PANEL MODUL
+    // ================================================
 
-if (defaultModulePanelHTML === null) {
-    defaultModulePanelHTML = $("modulePanel").innerHTML;
-}
+    Array.from(contentArea.children).forEach(child => {
 
-if (page === "tata-usaha") {
+        if (child !== modulePanel) {
+            child.classList.add("hidden");
+        }
 
-    $("modulePanel").innerHTML = `
-        <div id="tuApp"></div>
-    `;
+    });
 
-    $("modulePanel").classList.remove("hidden");
+    modulePanel.classList.remove("hidden");
 
-    if (typeof window.initTUModule !== "function") {
-        alert("File tu.js belum berhasil dimuat.");
+    // Simpan tampilan awal panel modul
+    if (!window.__sipandaiDefaultModulePanelHTML) {
+        window.__sipandaiDefaultModulePanelHTML =
+            modulePanel.innerHTML;
+    }
+
+    // ================================================
+    // TATA USAHA
+    // ================================================
+
+    if (page === "tata-usaha") {
+
+        modulePanel.innerHTML = `
+            <div id="tuApp"></div>
+        `;
+
+        if (typeof window.initTUModule !== "function") {
+
+            modulePanel.innerHTML = `
+                <div class="message error">
+                    File modul Tata Usaha belum berhasil dimuat.
+                </div>
+            `;
+
+            return;
+        }
+
+        window.initTUModule(
+            db,
+            currentProfile,
+            currentPermissions
+        );
+
         return;
     }
 
-    window.initTUModule(
-        db,
-        currentProfile,
-        currentPermissions
-    );
+    // ================================================
+    // MODUL LAIN
+    // ================================================
 
-    return;
-}
-
-/* Kembalikan tampilan modul standar
-   ketika berpindah dari Tata Usaha */
-
-if (
-    defaultModulePanelHTML !== null &&
-    $("modulePanel").innerHTML !== defaultModulePanelHTML
-) {
-    $("modulePanel").innerHTML = defaultModulePanelHTML;
-}
-
+    modulePanel.innerHTML =
+        window.__sipandaiDefaultModulePanelHTML;
 
     $("moduleTitle").textContent = module.title;
     $("moduleDescription").textContent = module.description;
-    $("modulePanel").classList.remove("hidden");
 }
 
 function renderNavigation() {
