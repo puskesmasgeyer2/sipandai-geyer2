@@ -9,6 +9,8 @@ let currentPermissions = [];
 
 const $ = (id) => document.getElementById(id);
 
+let defaultModulePanelHTML = null;
+
 function hasPermission(permission) {
     return currentPermissions.includes("*") ||
            currentPermissions.includes(permission);
